@@ -4,11 +4,7 @@ import Conjectures.Cuts.Task636e1b9182c92dbd48d71a41
 import Conjectures.Cuts.Task75a92d36732d0daee7a8d532
 import Conjectures.Goldbach.MertensAbelBridge
 
-/-! Independent verification with the community RH library.
-Main is src/Main.lean in leanprover-community/riemann-hypothesis, commit
-14f383e5edeae10b9991d9b8aec26b58aabc57eb (Lean 4.36.0,
-Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842).
-This file requires that external project on the Lean search path. -/
+/-! The research desk's bundled Main module supplies the ordinary Riemann hypothesis. -/
 
 /-! Adapted from goldbach-proofs Taskb93db93f40543af2742c3607 (Apache-2.0).
 The spectral log threshold is 981; the small-angle sine estimate recovers a sharper lower bound, and the central weight is bounded by 2^(-700).
@@ -300,7 +296,7 @@ private theorem off_cell {x : ℝ} (hx : 0 < x) (hL : 981 ≤ log x) {n i : ℕ}
   have hlog := (log_le_log (by linarith : 0 < |z.im|) hhi).trans (cell_log hn hi)
   by_cases nh : 80 ≤ n
   · have hgrid : (1000 : ℝ) ≤ grid n :=
-      (by norm_num [grid_eq] : 1000 ≤ grid 80).trans (grid_mono nh)
+      (by norm_num [grid_eq, show Nat.mod 80 8 = 0 from rfl] : 1000 ≤ grid 80).trans (grid_mono nh)
     have ht := hgrid.trans ((node_zero n) ▸ node_mono n (Nat.zero_le i))
     have hxi := Task75a92d36Impl.ZfrModA.riemannXi_eq_zero_of_riemannZeta_eq_zero ha hb hz
     have gap := Task75a92d36Impl.ZfrModA.zeta_zero_free_region_high hxi (ht.trans hlo.le)
@@ -1133,7 +1129,7 @@ private theorem off_bound {x : ℝ} (hx : 0 < x) (hL : 220 ≤ log x) (n : ℕ)
   by_cases hn : 80 ≤ n
   · have hgrid : (1000 : ℝ) ≤ grid n := by
       calc
-        1000 ≤ grid 80 := by norm_num [grid_eq]
+        1000 ≤ grid 80 := by norm_num [grid_eq, show Nat.mod 80 8 = 0 from rfl]
         _ ≤ grid n := grid_mono hn
     have ht : (1000 : ℝ) ≤ |z.im| := hgrid.trans hlo.le
     have hxi := Task75a92d36Impl.ZfrModA.riemannXi_eq_zero_of_riemannZeta_eq_zero ha hb hz
@@ -1668,7 +1664,9 @@ theorem finite_spectrum {x : ℝ} (hx : (10:ℝ)^15 ≤ x) (box : LowRectangle)
     simp only [small, sum_filter, ←sum_add_distrib]
     apply sum_congr rfl
     intro z _
-    by_cases hz : height < |z.im| <;> simp [hz, not_le, le_of_not_gt]
+    by_cases hz : height < |z.im|
+    · simp only [ite_eq_right (not_le.mpr hz), ite_eq_left hz, zero_add]
+    · simp only [ite_eq_left (le_of_not_gt hz), ite_eq_right hz, add_zero]
   rw [hid]
   linarith only [hsmall,hhi]
 
@@ -1774,7 +1772,9 @@ theorem integrated_explicit_low_prefix {x : ℝ} (hx : (10:ℝ)^15 ≤ x) :
     simp only [F,sum_filter,←sum_add_distrib,high]
     apply sum_congr rfl
     intro z _
-    by_cases h : height < |z.im| <;> simp [h,not_le,le_of_not_gt]
+    by_cases h : height < |z.im|
+    · simp only [ite_eq_right (not_le.mpr h), ite_eq_left h, zero_add]
+    · simp only [ite_eq_left (le_of_not_gt h), ite_eq_right h, add_zero]
   have hhi : ‖∑ z ∈ Z, high z‖ ≤ x^2*3.316e-8 := by
     apply (norm_sum_le _ _).trans
     apply le_trans _ (mul_le_mul_of_nonneg_left (high_ordinate_bound hx Z hZ) (sq_nonneg x))
@@ -2140,7 +2140,9 @@ theorem bounded_set {u : ℝ} (hu : 34.5 ≤ u) (box : LowRectangle)
     simp only [F,sum_filter,←sum_add_distrib]
     apply sum_congr rfl
     intro z _
-    by_cases h : 64 < |z.im| <;> simp [h, not_le,le_of_not_gt]
+    by_cases h : 64 < |z.im|
+    · simp only [ite_eq_right (not_le.mpr h), ite_eq_left h, zero_add]
+    · simp only [ite_eq_left (le_of_not_gt h), ite_eq_right h, add_zero]
   change (∑ z ∈ Z,f z) ≤ _
   rw [hid]
   change (∑ z ∈ Z, if 64 < |z.im| then f z else 0) ≤ _ at hhi
